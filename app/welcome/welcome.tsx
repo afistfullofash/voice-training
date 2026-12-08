@@ -52,16 +52,16 @@ export function Welcome() {
 
   const stop = () => {
     mic.stream?.getTracks().forEach((t) => t.stop());
-    setMic({ stream: null, state: false });
     setRecording(false);
   };
 
   return (
-    <main className="flex flex-col items-center justify-center pt-16 pb-4 gap-4">
+    <main className="flex flex-col items-center h-dvh pt-16 pb-4 px-4 gap-4">
       {micError && <p>Couldn't access the microphone: {micError.message}</p>}
       <PitchTracker
         microphoneState={{ ...mic, error: micError }}
         targetGender={targetGender}
+	recording={recording}
       />
       <VoiceTargetSelector value={targetGender} onChange={setTargetGender} />
       <RecordingButton recording={recording} onStart={start} onStop={stop} />

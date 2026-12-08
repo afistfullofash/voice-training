@@ -23,19 +23,24 @@ export function PitchGraph({
   windowMs = 10_000,
   minHz = 70,
   maxHz = 400,
-  height = 260,
+  recording = false
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
-  const [width, setWidth] = useState(0);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+
   const clipId = "clip" + useId().replace(/:/g, "");
 
   // React tracks only the width; d3 handles everything else
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(([entry]) =>
-      setWidth(entry.contentRect.width),
+
+     const ro = new ResizeObserver(([entry]) =>
+      setSize({
+        width: Math.floor(entry.contentRect.width),
+        height: Math.floor(entry.contentRect.height),
+      })
     );
     ro.observe(el);
     return () => ro.disconnect();
@@ -43,7 +48,8 @@ export function PitchGraph({
 
   useEffect(() => {
     const svgEl = svgRef.current;
-    if (!svgEl || width === 0) return;
+    const { width, height } = size;
+    if (!svgEl || width === 0 || height === 0) return;
 
     const innerW = width - MARGIN.left - MARGIN.right;
     const innerH = height - MARGIN.top - MARGIN.bottom;
@@ -143,11 +149,11 @@ export function PitchGraph({
       cancelAnimationFrame(rafId);
       svg.selectAll("*").remove();
     };
-  }, [width, height, low, high, windowMs, minHz, maxHz, samplesRef, clipId]);
+  },  [size, low, high, windowMs, minHz, maxHz, samplesRef, clipId]);
 
   return (
-    <div ref={containerRef} className="w-full">
-      <svg ref={svgRef} />
+    <div ref={containerRef} className="relative w-full flex-1 min-h-60">
+      <svg ref={svgRef} className="absolute inset-0" />
     </div>
   );
 }

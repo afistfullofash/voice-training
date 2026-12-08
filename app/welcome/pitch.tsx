@@ -13,6 +13,7 @@ type PitchTrackerProps = {
     stream: MediaStream | null;
     state: boolean;
   };
+  recording: boolean
   targetGender: VoiceTarget;
 };
 
@@ -24,13 +25,14 @@ type PitchTracker = {
 export function PitchTracker({
   microphoneState,
   targetGender,
+  recording
 }: PitchTrackerProps) {
   const { stream, state: micOn } = microphoneState;
   const [pitch, setPitch] = useState<PitchTracker>({ pitch: 0, clarity: 0 });
   const samplesRef = useRef<PitchSample[]>([]);
 
   useEffect(() => {
-    if (!micOn || !stream) return;
+    if (recording && !micOn || !stream) return;
     samplesRef.current = [];
 
     const audioContext = new AudioContext();
@@ -111,7 +113,7 @@ export function PitchTracker({
     };
   }, [stream, micOn]);
 
-  if (!micOn) {
+  if (!micOn && !recording) {
     return <h1>Please allow Microphone Access</h1>;
   }
 
@@ -120,14 +122,16 @@ export function PitchTracker({
 
   const pitchColor =
     status === "in-range"
-      ? "text-green-100"
+      ? "text-green-400"
       : status === "below"
-        ? "text-red-100"
+        ? "text-red-400"
         : "text-red-900";
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col w-full flex-1 min-h-0 h-full">
       <PitchGraph samplesRef={samplesRef} low={low} high={high} />
+      <div className="flex flex-col">
+
       <h1 className={pitchColor}>Pitch: {pitch.pitch}</h1>
       <p className={pitchColor}>
         {status === "in-range" && "In range"}
@@ -137,6 +141,7 @@ export function PitchTracker({
       <h1>
         {pitch.pitch} Hz {pitch.clarity} %
       </h1>
+    </div>
     </div>
   );
 }

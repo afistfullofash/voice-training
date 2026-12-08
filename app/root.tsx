@@ -33,7 +33,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
       </head>
       <body>
-        <div className="flex">
+	<div>
+        <nav className="bg-neutral-primary fixed w-full z-20 top-0 start-0 border-b border-default">
+	  <div className="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto p-4">
           <h1 className="font-bold text-x1">Voice Trainer</h1>
           <a
             className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
@@ -42,10 +44,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
           >
             Exit Page
           </a>
-        </div>
-        {children}
-        <ScrollRestoration />
-        <Scripts />
+	  </div>
+        </nav>
+	<div className="m-5">
+          {children}
+          <ScrollRestoration />
+          <Scripts />
+	</div>
+	</div>
       </body>
     </html>
   );
