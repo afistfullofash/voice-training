@@ -33,6 +33,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
       </head>
       <body>
+        <div className="flex">
+          <h1 className="font-bold text-x1">Voice Trainer</h1>
+          <a
+            className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+            href="https://en.wikipedia.org/wiki/Main_Page"
+            alt="Exit Page"
+          >
+            Exit Page
+          </a>
+        </div>
         {children}
         <ScrollRestoration />
         <Scripts />
