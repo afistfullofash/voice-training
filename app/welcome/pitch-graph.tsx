@@ -5,8 +5,8 @@ export type PitchSample = { t: number; hz: number | null };
 
 type Props = {
   samplesRef: { current: PitchSample[] };
-  low: number; // target band, Hz
-  high: number;
+  lowPitch: number; // target band, Hz
+  highPitch: number;
   windowMs?: number;
   minHz?: number;
   maxHz?: number;
@@ -18,8 +18,8 @@ const Y_TICKS = [80, 100, 150, 200, 300, 400];
 
 export function PitchGraph({
   samplesRef,
-  low,
-  high,
+  lowPitch,
+  highPitch,
   windowMs = 10_000,
   minHz = 70,
   maxHz = 400,
@@ -27,6 +27,7 @@ export function PitchGraph({
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  
   const [size, setSize] = useState({ width: 0, height: 0 });
 
   const clipId = "clip" + useId().replace(/:/g, "");
@@ -95,8 +96,8 @@ export function PitchGraph({
       .attr("class", "target-band")
       .attr("x", 0)
       .attr("width", innerW)
-      .attr("y", y(high))
-      .attr("height", Math.max(0, y(low) - y(high)))
+      .attr("y", y(highPitch))
+      .attr("height", Math.max(0, y(lowPitch) - y(highPitch)))
       .attr("fill", "#3b82f6")
       .attr("fill-opacity", 0.18);
 
@@ -149,7 +150,7 @@ export function PitchGraph({
       cancelAnimationFrame(rafId);
       svg.selectAll("*").remove();
     };
-  },  [size, low, high, windowMs, minHz, maxHz, samplesRef, clipId]);
+  },  [size, lowPitch, highPitch, windowMs, minHz, maxHz, samplesRef, clipId]);
 
   return (
     <div ref={containerRef} className="relative w-full flex-1 min-h-60">
