@@ -79,16 +79,6 @@ export function PitchTracker({
         audioContext.sampleRate,
       );
 
-      // TODO: Debug Logging
-      // console.log({
-      //   peak: peak.toFixed(4),
-      //   mean: mean.toFixed(4),
-      //   rms: rms.toFixed(4),
-      //   rmsDb: rmsDb.toFixed(1),
-      //   withDcRemoved: [rawPitchNoDc, rawClarityNoDc],
-      //   original: [pitchOrig, clarityOrig],
-      // });
-
       // Feed the graph (null = gap in the line), and drop samples older than the window
       const [hz, clarity] = detector.findPitch(clean, audioContext.sampleRate);
       const now = performance.now();
@@ -130,25 +120,20 @@ export function PitchTracker({
         ? "text-red-400"
       : "text-red-900";
 
+  // Get the percentage of frequencys in the target range
   const hzList = map((el) => {
     return el.hz
   }, samplesRef.current);
   
-  console.log({message: "hertz list", hzList });
   const filteredHzList = reject((el) => { return el === null}, hzList);
-  console.log({message: "filtered hz list", filteredHzList});
   const targetPercentage = Math.ceil((reduce((acc, el) => {
     const { low, high } = GenderTargets.find((t) => t.id === targetGender)!
-    // console.log({
-    //   message: "Getting Numbers",
-    //   low, high, el, inRange: (el > low && el < high)
-    // })
     return (el > low && el < high) ? acc + 1 : acc
   }, 0, filteredHzList) / filteredHzList.length) * 100);
     
   return (
     <div className="flex flex-col w-full flex-1 min-h-0 h-full">
-      <PitchGraph samplesRef={samplesRef} low={low} high={high} />
+      <PitchGraph samplesRef={samplesRef} lowPitch={low} highPitch={high} />
       <div className="flex flex-col">
 
       <h1 className={pitchColor}>Pitch: {pitch.pitch}</h1>

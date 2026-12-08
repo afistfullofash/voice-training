@@ -56,7 +56,7 @@ export function Welcome() {
   };
 
   return (
-    <main className="flex flex-col items-center h-dvh pt-16 pb-4 px-4 gap-4">
+    <div className="flex flex-col items-center pt-16 pb-4 px-4 gap-4">
       {micError && <p>Couldn't access the microphone: {micError.message}</p>}
       <PitchTracker
         microphoneState={{ ...mic, error: micError }}
@@ -65,6 +65,6 @@ export function Welcome() {
       />
       <VoiceTargetSelector value={targetGender} onChange={setTargetGender} />
       <RecordingButton recording={recording} onStart={start} onStop={stop} />
-    </main>
+    </div>
   );
 }
