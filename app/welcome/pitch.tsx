@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { PitchDetector } from "pitchy";
 
-import {reduce, reject, map} from "ramda";
+import {pipe, pluck, reduce, reject, map} from "ramda";
 
 import { GenderTargets, type VoiceTarget } from "./voice-target";
 import { rangeStatus } from "../utils";
@@ -121,15 +121,18 @@ export function PitchTracker({
       : "text-red-900";
 
   // Get the percentage of frequencys in the target range
-  const hzList = map((el) => {
-    return el.hz
-  }, samplesRef.current);
-  
-  const filteredHzList = reject((el) => { return el === null}, hzList);
-  const targetPercentage = Math.ceil((reduce((acc, el) => {
-    const { low, high } = GenderTargets.find((t) => t.id === targetGender)!
-    return (el > low && el < high) ? acc + 1 : acc
-  }, 0, filteredHzList) / filteredHzList.length) * 100);
+  const percentageInTargetRange = pipe(
+    pluck('hz'),
+    reject((el) => { return el === null}),
+    (hertzList) => {
+      const hertz = reduce((acc, el) => {
+	const { low, high } = GenderTargets.find((t) => t.id === targetGender)!
+	return (el > low && el < high) ? acc + 1 : acc
+      }, 0, hertzList)
+      return (hertz / hertzList.length) * 100
+    },
+    Math.ceil
+  )(samplesRef.current);
     
   return (
     <div className="flex flex-col w-full flex-1 min-h-0 h-full">
@@ -143,7 +146,7 @@ export function PitchTracker({
         {status === "above" && "Above target, come down"}
       </p>
       <h1>
-            Pitch: {pitch.pitch}Hz Clarity {pitch.clarity}% Percentage In Target: {targetPercentage}%
+            Pitch: {pitch.pitch}Hz Clarity {pitch.clarity}% Percentage In Target: {percentageInTargetRange}%
       </h1>
     </div>
     </div>
