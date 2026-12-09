@@ -7,7 +7,8 @@ import { GenderTargets, type VoiceTarget } from "./voice-target";
 import { rangeStatus } from "../utils";
 import { PitchGraph, type PitchSample } from "./pitch-graph";
 
-const WINDOW_MS = 10_000; // how much history the graph keeps
+const MAX_SAMPLES = 72_000; // about an hour at one sample per 50ms
+const TRIM_BATCH = 2_000; // drop in batches so we aren't shifting every tick
 
 type PitchTrackerProps = {
   microphoneState: {
@@ -34,7 +35,7 @@ export function PitchTracker({
   const samplesRef = useRef<PitchSample[]>([]);
 
   useEffect(() => {
-    if (recording && !micOn || !stream) return;
+    if (!recording || !micOn || !stream) return;
     samplesRef.current = [];
 
     const audioContext = new AudioContext();
@@ -86,7 +87,8 @@ export function PitchTracker({
 
       const samples = samplesRef.current;
       samples.push({ t: now, hz: voiced ? hz : null });
-      while (samples.length && samples[0].t < now - WINDOW_MS) samples.shift();
+
+      if (samples.length > MAX_SAMPLES) samples.splice(0, TRIM_BATCH);
 
       if (rawPitch > 0 && rawClarity > 0.8) {
         setPitch({
@@ -104,7 +106,7 @@ export function PitchTracker({
       source.disconnect();
       audioContext.close();
     };
-  }, [stream, micOn]);
+  }, [stream, micOn, recording]);
 
   if (!micOn && !recording) {
     return <h1>Please allow Microphone Access</h1>;
@@ -135,9 +137,9 @@ export function PitchTracker({
   )(samplesRef.current);
     
   return (
-    <div className="flex flex-col w-full flex-1 min-h-0 h-full">
-      <PitchGraph samplesRef={samplesRef} lowPitch={low} highPitch={high} />
-      <div className="flex flex-col">
+    <div className="flex flex-col w-full flex-1 min-h-0">
+      <PitchGraph samplesRef={samplesRef} lowPitch={low} highPitch={high} recording={recording} />
+      <div className="flex flex-col shrink-0">
 
       <h1 className={pitchColor}>Pitch: {pitch.pitch}</h1>
       <p className={pitchColor}>
