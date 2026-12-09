@@ -8,7 +8,7 @@ import {
 } from "react-router";
 
 import type { Route } from "./+types/root";
-import { ButtonLink } from './components/button';
+import { ButtonLink } from "./components/button";
 
 import "./app.css";
 
@@ -25,35 +25,31 @@ export const links: Route.LinksFunction = () => [
   },
 ];
 
-
 export function Layout({ children }: { children: React.ReactNode }) {
-
-    const currentYear = new Date().getFullYear();
+  const currentYear = new Date().getFullYear();
   return (
     <html lang="en">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-	<meta name="Clacks-Overhead" content="Terry Pratchet" />
+        <meta name="Clacks-Overhead" content="Terry Pratchet" />
         <Meta />
         <Links />
       </head>
       <body className="flex h-dvh flex-col overflow-hidden">
-
         <nav className="shrink-0 bg-neutral-primary w-full border-b border-default">
-	  <div className="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto p-4">
+          <div className="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto p-4">
             <h1 className="font-bold text-x1">Voice Trainer</h1>
-            <ButtonLink href="https://en.wikipedia.org/wiki/Main_Page" alt="Exit Page"
-            >
-	       Exit Page
+            <ButtonLink href="https://en.wikipedia.org/wiki/Main_Page">
+              Exit Page
             </ButtonLink>
-	  </div>
+          </div>
         </nav>
-	<main className="min-h-0 flex-1">{children}</main>
-	<footer className="shrink-0 px-4 py-2">
-	  <small>© Natalie Atkinson {currentYear}</small>
-	</footer>
-	<ScrollRestoration />
+        <main className="min-h-0 flex-1">{children}</main>
+        <footer className="shrink-0 px-4 py-2">
+          <small>© Natalie Atkinson {currentYear}</small>
+        </footer>
+        <ScrollRestoration />
         <Scripts />
       </body>
     </html>

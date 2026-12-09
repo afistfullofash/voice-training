@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import type { VoiceTarget } from "./voice-target";
-import { calculateLPC, extractFormants } from "../utils/format-analyzer";
+import type { VoiceTarget } from "../audioengine/voice-target";
+import { calculateLPC, extractFormants } from "../audioengine/formant-analyzer";
 
 type Props = {
   microphoneState: {
@@ -22,7 +22,11 @@ const show = (v: number | null) => (v === null ? "—" : `${Math.round(v)} Hz`);
 
 export function FormatTracker({ microphoneState, recording }: Props) {
   const { stream, state: micOn } = microphoneState;
-  const [formants, setFormants] = useState<Formants>({ f1: null, f2: null, f3: null });
+  const [formants, setFormants] = useState<Formants>({
+    f1: null,
+    f2: null,
+    f3: null,
+  });
 
   useEffect(() => {
     if (!recording || !micOn || !stream) return;
@@ -72,9 +76,11 @@ export function FormatTracker({ microphoneState, recording }: Props) {
       if (Math.sqrt(energy / frame.length) < MIN_RMS) return; // too quiet: keep the last reading
 
       // Pre-emphasis (back to front so it can run in place), then a Hamming window
-      for (let i = frame.length - 1; i > 0; i--) frame[i] -= 0.97 * frame[i - 1];
+      for (let i = frame.length - 1; i > 0; i--)
+        frame[i] -= 0.97 * frame[i - 1];
       for (let i = 0; i < frame.length; i++) {
-        frame[i] *= 0.54 - 0.46 * Math.cos((2 * Math.PI * i) / (frame.length - 1));
+        frame[i] *=
+          0.54 - 0.46 * Math.cos((2 * Math.PI * i) / (frame.length - 1));
       }
 
       setFormants(extractFormants(calculateLPC(frame, order), rate));
@@ -100,7 +106,8 @@ export function FormatTracker({ microphoneState, recording }: Props) {
   return (
     <div className="shrink-0">
       <p>
-        F1: {show(formants.f1)} | F2: {show(formants.f2)} | F3: {show(formants.f3)}
+        F1: {show(formants.f1)} | F2: {show(formants.f2)} | F3:{" "}
+        {show(formants.f3)}
       </p>
     </div>
   );

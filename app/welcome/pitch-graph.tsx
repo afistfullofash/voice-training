@@ -74,7 +74,11 @@ export function PitchGraph({
 
     // x domain is absolute time and is set every frame
     const x = d3.scaleLinear().range([0, innerW]);
-    const y = d3.scaleLog().domain([minHz, maxHz]).range([innerH, 0]).clamp(true);
+    const y = d3
+      .scaleLog()
+      .domain([minHz, maxHz])
+      .range([innerH, 0])
+      .clamp(true);
 
     const svg = d3.select(svgEl).attr("width", width).attr("height", height);
     svg.selectAll("*").remove();
@@ -95,7 +99,11 @@ export function PitchGraph({
     g.append("g")
       .attr("class", "grid")
       .call(
-        d3.axisLeft(y).tickValues(yTicks).tickSize(-innerW).tickFormat(() => ""),
+        d3
+          .axisLeft(y)
+          .tickValues(yTicks)
+          .tickSize(-innerW)
+          .tickFormat(() => ""),
       )
       .call((sel) => sel.select(".domain").remove())
       .call((sel) => sel.selectAll(".tick line").attr("stroke-opacity", 0.2));
@@ -109,7 +117,12 @@ export function PitchGraph({
 
     g.append("g")
       .attr("class", "y-axis")
-      .call(d3.axisLeft(y).tickValues(yTicks).tickFormat((d) => `${d} Hz`));
+      .call(
+        d3
+          .axisLeft(y)
+          .tickValues(yTicks)
+          .tickFormat((d) => `${d} Hz`),
+      );
 
     // Redrawn every frame because the time domain moves
     const xAxisG = g
@@ -146,7 +159,10 @@ export function PitchGraph({
       if (s.length === 0) return;
       const live = liveEdge();
       const minEnd = Math.min(s[0].t + windowMs, live); // can't scroll before the first sample
-      const next = Math.min(live, Math.max(minEnd, (viewEndRef.current ?? live) + dtMs));
+      const next = Math.min(
+        live,
+        Math.max(minEnd, (viewEndRef.current ?? live) + dtMs),
+      );
       viewEndRef.current = next >= live ? null : next;
     };
 
@@ -180,7 +196,8 @@ export function PitchGraph({
         "wheel",
         (e: WheelEvent) => {
           e.preventDefault();
-          const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+          const delta =
+            Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
           panBy((delta / innerW) * windowMs);
         },
         { passive: false },

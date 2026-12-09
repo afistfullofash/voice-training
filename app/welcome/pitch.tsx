@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { PitchDetector } from "pitchy";
 
-import {pipe, pluck, reduce, reject, map} from "ramda";
+import { pipe, pluck, reduce, reject, map } from "ramda";
 
-import { GenderTargets, type VoiceTarget } from "./voice-target";
+import {
+  type GenderTarget,
+  GenderTargets,
+  type VoiceTarget,
+} from "../audioengine/voice-target";
 import { rangeStatus } from "../utils";
 import { PitchGraph, type PitchSample } from "./pitch-graph";
 
@@ -16,7 +20,7 @@ type PitchTrackerProps = {
     stream: MediaStream | null;
     state: boolean;
   };
-  recording: boolean
+  recording: boolean;
   targetGender: VoiceTarget;
 };
 
@@ -28,7 +32,7 @@ type PitchTracker = {
 export function PitchTracker({
   microphoneState,
   targetGender,
-  recording
+  recording,
 }: PitchTrackerProps) {
   const { stream, state: micOn } = microphoneState;
   const [pitch, setPitch] = useState<PitchTracker>({ pitch: 0, clarity: 0 });
@@ -109,10 +113,16 @@ export function PitchTracker({
   }, [stream, micOn, recording]);
 
   if (!micOn && !recording) {
-    return <div className="flex flex-row justify-center"><h1>Please allow Microphone Access by pressing Start Recording</h1></div>;
+    return (
+      <div className="flex flex-row justify-center">
+        <h1>Please allow Microphone Access by pressing Start Recording</h1>
+      </div>
+    );
   }
 
-  const { low, high } = GenderTargets.find((t) => t.id === targetGender)!;
+  const { low, high } = GenderTargets.find(
+    (t: GenderTarget) => t.id === targetGender,
+  )!;
   const status = rangeStatus(pitch.pitch, low, high);
 
   const pitchColor =
@@ -120,37 +130,39 @@ export function PitchTracker({
       ? "text-green-400"
       : status === "below"
         ? "text-red-400"
-      : "text-red-900";
+        : "text-red-900";
 
   // Get the percentage of frequencys in the target range
-  const percentageInTargetRange = pipe(
-    pluck('hz'),
-    reject((el) => { return el === null}),
-    (hertzList) => {
-      const hertz = reduce((acc, el) => {
-	const { low, high } = GenderTargets.find((t) => t.id === targetGender)!
-	return (el > low && el < high) ? acc + 1 : acc
-      }, 0, hertzList)
-      return (hertz / hertzList.length) * 100
-    },
-    Math.ceil
-  )(samplesRef.current);
-    
+  const hertzList = samplesRef.current
+    .map((sample) => sample.hz)
+    .filter((hz): hz is number => hz !== null);
+
+  const percentageInTargetRange = Math.ceil(
+    (hertzList.filter((hz) => hz > low && hz < high).length /
+      hertzList.length) *
+      100,
+  );
+
   return (
     <div className="flex flex-col w-full flex-1 min-h-0">
-      <PitchGraph samplesRef={samplesRef} lowPitch={low} highPitch={high} recording={recording} />
+      <PitchGraph
+        samplesRef={samplesRef}
+        lowPitch={low}
+        highPitch={high}
+        recording={recording}
+      />
       <div className="flex flex-col shrink-0">
-
-      <h1 className={pitchColor}>Pitch: {pitch.pitch}</h1>
-      <p className={pitchColor}>
-        {status === "in-range" && "In range"}
-        {status === "below" && "Below target, go up"}
-        {status === "above" && "Above target, come down"}
-      </p>
-      <h1>
-            Pitch: {pitch.pitch}Hz Clarity {pitch.clarity}% Percentage In Target: {percentageInTargetRange}%
-      </h1>
-    </div>
+        <h1 className={pitchColor}>Pitch: {pitch.pitch}</h1>
+        <p className={pitchColor}>
+          {status === "in-range" && "In range"}
+          {status === "below" && "Below target, go up"}
+          {status === "above" && "Above target, come down"}
+        </p>
+        <h1>
+          Pitch: {pitch.pitch}Hz Clarity {pitch.clarity}% Percentage In Target:{" "}
+          {percentageInTargetRange}%
+        </h1>
+      </div>
     </div>
   );
 }

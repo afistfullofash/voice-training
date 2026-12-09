@@ -2,12 +2,14 @@ import { useId } from "react";
 
 export type VoiceTarget = "male" | "nonbinary" | "female";
 
-export const GenderTargets: {
+export type GenderTarget = {
   id: VoiceTarget;
   label: string;
   low: number;
   high: number;
-}[] = [
+};
+
+export const GenderTargets: GenderTarget[] = [
   { id: "male", label: "Male", low: 100, high: 145 },
   { id: "nonbinary", label: "Nonbinary", low: 145, high: 185 },
   { id: "female", label: "Female", low: 170, high: 220 },

@@ -2,8 +2,13 @@ import "../app.css";
 import { useState } from "react";
 
 import { PitchTracker } from "./pitch";
-import { VoiceTargetSelector, type VoiceTarget } from "./voice-target";
+import {
+  VoiceTargetSelector,
+  type VoiceTarget,
+} from "../audioengine/voice-target";
 import { FormatTracker } from "./format-graph";
+
+import { Button } from "../components/button";
 
 type MicState = { stream: MediaStream | null; state: boolean };
 
@@ -17,12 +22,9 @@ function RecordingButton({
   onStop: () => void;
 }) {
   return (
-    <button
-      className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
-      onClick={recording ? onStop : onStart}
-    >
+    <Button onClick={recording ? onStop : onStart}>
       {recording ? "Stop Recording" : "Start Recording"}
-    </button>
+    </Button>
   );
 }
 
@@ -59,7 +61,9 @@ export function Welcome() {
   return (
     <div className="flex h-full flex-col gap-4 px-4 py-4">
       {micError && (
-        <p className="shrink-0">Couldn't access the microphone: {micError.message}</p>
+        <p className="shrink-0">
+          Couldn't access the microphone: {micError.message}
+        </p>
       )}
       <div className="flex min-h-0 flex-1 flex-col">
         <PitchTracker
@@ -67,11 +71,11 @@ export function Welcome() {
           targetGender={targetGender}
           recording={recording}
         />
-	<FormatTracker
+        <FormatTracker
           microphoneState={{ ...mic, error: micError }}
           targetGender={targetGender}
           recording={recording}
-	/>
+        />
       </div>
       <div className="flex shrink-0 flex-col items-center gap-4">
         <VoiceTargetSelector value={targetGender} onChange={setTargetGender} />
