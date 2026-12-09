@@ -109,7 +109,7 @@ export function PitchTracker({
   }, [stream, micOn, recording]);
 
   if (!micOn && !recording) {
-    return <h1>Please allow Microphone Access</h1>;
+    return <div className="flex flex-row justify-center"><h1>Please allow Microphone Access by pressing Start Recording</h1></div>;
   }
 
   const { low, high } = GenderTargets.find((t) => t.id === targetGender)!;

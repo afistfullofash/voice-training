@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { PitchTracker } from "./pitch";
 import { VoiceTargetSelector, type VoiceTarget } from "./voice-target";
+import { FormatTracker } from "./format-graph";
 
 type MicState = { stream: MediaStream | null; state: boolean };
 
@@ -66,6 +67,11 @@ export function Welcome() {
           targetGender={targetGender}
           recording={recording}
         />
+	<FormatTracker
+          microphoneState={{ ...mic, error: micError }}
+          targetGender={targetGender}
+          recording={recording}
+	/>
       </div>
       <div className="flex shrink-0 flex-col items-center gap-4">
         <VoiceTargetSelector value={targetGender} onChange={setTargetGender} />
