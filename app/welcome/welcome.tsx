@@ -56,15 +56,21 @@ export function Welcome() {
   };
 
   return (
-    <div className="flex flex-col items-center pt-16 pb-4 px-4 gap-4">
-      {micError && <p>Couldn't access the microphone: {micError.message}</p>}
-      <PitchTracker
-        microphoneState={{ ...mic, error: micError }}
-        targetGender={targetGender}
-	recording={recording}
-      />
-      <VoiceTargetSelector value={targetGender} onChange={setTargetGender} />
-      <RecordingButton recording={recording} onStart={start} onStop={stop} />
+    <div className="flex h-full flex-col gap-4 px-4 py-4">
+      {micError && (
+        <p className="shrink-0">Couldn't access the microphone: {micError.message}</p>
+      )}
+      <div className="flex min-h-0 flex-1 flex-col">
+        <PitchTracker
+          microphoneState={{ ...mic, error: micError }}
+          targetGender={targetGender}
+          recording={recording}
+        />
+      </div>
+      <div className="flex shrink-0 flex-col items-center gap-4">
+        <VoiceTargetSelector value={targetGender} onChange={setTargetGender} />
+        <RecordingButton recording={recording} onStart={start} onStop={stop} />
+      </div>
     </div>
   );
 }
