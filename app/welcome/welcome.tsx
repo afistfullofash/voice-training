@@ -1,12 +1,14 @@
 import "../app.css";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { PitchTracker } from "./pitch";
 import {
   VoiceTargetSelector,
   type VoiceTarget,
 } from "../audioengine/voice-target";
-import { FormatTracker } from "./format-graph";
+import { FormantTracker } from "./formant-graph";
+import { VoiceEngine } from "../audioengine/voice-engine";
+import type { TimeView } from "./voice-types";
 
 import { Button } from "../components/button";
 
@@ -33,6 +35,8 @@ export function Welcome() {
   const [micError, setMicError] = useState<Error | null>(null);
   const [recording, setRecording] = useState(false);
   const [targetGender, setTargetGender] = useState<VoiceTarget>("female");
+  const { samplesRef, reading } = VoiceEngine(mic.stream, recording);
+  const viewRef = useRef<TimeView>({ end: null }); // shared so all graphs scroll together
 
   const start = async () => {
     try {
@@ -66,14 +70,18 @@ export function Welcome() {
         </p>
       )}
       <div className="flex min-h-0 flex-1 flex-col">
-        <PitchTracker
-          microphoneState={{ ...mic, error: micError }}
-          targetGender={targetGender}
+
+	<PitchTracker
+          samplesRef={samplesRef}
+          viewRef={viewRef}
+          reading={reading}
           recording={recording}
-        />
-        <FormatTracker
-          microphoneState={{ ...mic, error: micError }}
           targetGender={targetGender}
+        />
+        <FormantTracker
+          samplesRef={samplesRef}
+          viewRef={viewRef}
+          reading={reading}
           recording={recording}
         />
       </div>
