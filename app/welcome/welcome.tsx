@@ -30,12 +30,30 @@ function RecordingButton({
   );
 }
 
+function ShowFormantsButton({
+  formantsVisible,
+  showFormants,
+  hideFormants
+}: {
+  formantsVisible: boolean,
+  showFormants: () => void,
+  hideFormants: () => void
+}) {
+  return (
+    <Button onClick={formantsVisible ?  hideFormants : showFormants }>
+      { formantsVisible ? "Hide Formants Graph" : "Show Formants Graph" }
+    </Button>
+  )
+  
+}
+
 export function Welcome() {
   const [mic, setMic] = useState<MicState>({ stream: null, state: false });
   const [micError, setMicError] = useState<Error | null>(null);
   const [recording, setRecording] = useState(false);
   const [targetGender, setTargetGender] = useState<VoiceTarget>("female");
   const { samplesRef, reading } = VoiceEngine(mic.stream, recording);
+
   const viewRef = useRef<TimeView>({ end: null }); // shared so all graphs scroll together
 
   const start = async () => {
@@ -62,6 +80,17 @@ export function Welcome() {
     setRecording(false);
   };
 
+  const [ showFormantsGraph, setShowFormantsGraph ] = useState(true);
+  const showFormants = () => {
+    console.log({message: "Show Formants", showFormantsGraph})
+    setShowFormantsGraph(true);
+  }
+
+  const hideFormants = () => {
+    console.log({message: "Hide Formants", showFormantsGraph})
+    setShowFormantsGraph(false);
+  }
+
   return (
     <div className="flex h-full flex-col gap-4 px-4 py-4">
       {micError && (
@@ -82,11 +111,13 @@ export function Welcome() {
           viewRef={viewRef}
           reading={reading}
           recording={recording}
+	  visible={showFormantsGraph}
         />
       </div>
-      <div className="flex shrink-0 flex-col items-center gap-4">
+      <div className="grid grid-cols-3 items-center gap-4">
         <VoiceTargetSelector value={targetGender} onChange={setTargetGender} />
         <RecordingButton recording={recording} onStart={start} onStop={stop} />
+	<ShowFormantsButton formantsVisible={showFormantsGraph} showFormants={showFormants} hideFormants={hideFormants} />
       </div>
     </div>
   );
