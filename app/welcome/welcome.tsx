@@ -8,7 +8,7 @@ import {
 } from "../audioengine/voice-target";
 import { FormantTracker } from "./formant-graph";
 import { VoiceEngine } from "../audioengine/voice-engine";
-import type { TimeView } from "./voice-types";
+import type { TimeView } from "../audioengine/voice-types";
 
 import { Button } from "../components/button";
 
@@ -70,8 +70,7 @@ export function Welcome() {
         </p>
       )}
       <div className="flex min-h-0 flex-1 flex-col">
-
-	<PitchTracker
+        <PitchTracker
           samplesRef={samplesRef}
           viewRef={viewRef}
           reading={reading}

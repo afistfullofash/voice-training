@@ -1,4 +1,8 @@
-export type Formants = { f1: number | null; f2: number | null; f3: number | null };
+export type Formants = {
+  f1: number | null;
+  f2: number | null;
+  f3: number | null;
+};
 
 export type VoiceSample = { t: number; hz: number | null } & Formants;
 

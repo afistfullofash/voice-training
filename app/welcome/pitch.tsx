@@ -4,9 +4,11 @@ import { GenderTargets, type VoiceTarget } from "../audioengine/voice-target";
 import { rangeStatus } from "../utils";
 import { TimeGraph, type Series } from "./time-graph";
 import type { TimeView, VoiceSample } from "../audioengine/voice-types";
-import type { Reading } from "../audioengine/audioengine";
+import type { Reading } from "../audioengine/voice-engine";
 
-const PITCH_SERIES: Series[] = [{ key: "hz", label: "Pitch", color: "#3b82f6" }];
+const PITCH_SERIES: Series[] = [
+  { key: "hz", label: "Pitch", color: "#3b82f6" },
+];
 const PITCH_DOMAIN: [number, number] = [70, 400];
 const PITCH_TICKS = [80, 100, 150, 200, 300, 400];
 
@@ -18,7 +20,13 @@ type Props = {
   targetGender: VoiceTarget;
 };
 
-export function PitchTracker({ samplesRef, viewRef, reading, recording, targetGender }: Props) {
+export function PitchTracker({
+  samplesRef,
+  viewRef,
+  reading,
+  recording,
+  targetGender,
+}: Props) {
   const { low, high } = GenderTargets.find((t) => t.id === targetGender)!;
   const status = rangeStatus(reading.pitch, low, high);
 
@@ -59,7 +67,9 @@ export function PitchTracker({ samplesRef, viewRef, reading, recording, targetGe
       />
       <div className="flex shrink-0 flex-col">
         {!recording && reading.pitch === 0 ? (
-          <p>Press Start Recording to begin (this will ask for microphone access)</p>
+          <p>
+            Press Start Recording to begin (this will ask for microphone access)
+          </p>
         ) : (
           <>
             <p className={pitchColor}>
@@ -68,8 +78,8 @@ export function PitchTracker({ samplesRef, viewRef, reading, recording, targetGe
               {status === "above" && "Above target, come down"}
             </p>
             <h1>
-              Pitch: {reading.pitch}Hz Clarity {reading.clarity}% Percentage In Target:{" "}
-              {percentageInTargetRange}%
+              Pitch: {reading.pitch}Hz Clarity {reading.clarity}% Percentage In
+              Target: {percentageInTargetRange}%
             </h1>
           </>
         )}

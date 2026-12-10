@@ -15,7 +15,11 @@ export type Reading = { pitch: number; clarity: number } & Formants;
 
 export function VoiceEngine(stream: MediaStream | null, recording: boolean) {
   const samplesRef = useRef<VoiceSample[]>([]);
-  const [reading, setReading] = useState<Reading>({ pitch: 0, clarity: 0, ...NO_FORMANTS });
+  const [reading, setReading] = useState<Reading>({
+    pitch: 0,
+    clarity: 0,
+    ...NO_FORMANTS,
+  });
 
   useEffect(() => {
     if (!recording || !stream) return;
@@ -50,7 +54,9 @@ export function VoiceEngine(stream: MediaStream | null, recording: boolean) {
     detector.minVolumeDecibels = -40;
     const pitchInput = new Float32Array(detector.inputLength);
     const formantInput = new Float32Array(formantAnalyser.fftSize);
-    const frame = new Float32Array(Math.floor(formantAnalyser.fftSize / factor));
+    const frame = new Float32Array(
+      Math.floor(formantAnalyser.fftSize / factor),
+    );
 
     const analyseFormants = (): Formants => {
       formantAnalyser.getFloatTimeDomainData(formantInput);
@@ -70,9 +76,11 @@ export function VoiceEngine(stream: MediaStream | null, recording: boolean) {
       if (Math.sqrt(energy / frame.length) < MIN_RMS) return NO_FORMANTS;
 
       // Pre-emphasis (back to front so it runs in place), then a Hamming window
-      for (let i = frame.length - 1; i > 0; i--) frame[i] -= 0.97 * frame[i - 1];
+      for (let i = frame.length - 1; i > 0; i--)
+        frame[i] -= 0.97 * frame[i - 1];
       for (let i = 0; i < frame.length; i++) {
-        frame[i] *= 0.54 - 0.46 * Math.cos((2 * Math.PI * i) / (frame.length - 1));
+        frame[i] *=
+          0.54 - 0.46 * Math.cos((2 * Math.PI * i) / (frame.length - 1));
       }
       return extractFormants(calculateLPC(frame, order), fRate) as Formants;
     };

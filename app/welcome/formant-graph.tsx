@@ -1,6 +1,6 @@
 import { TimeGraph, type Series } from "./time-graph";
-import type { TimeView, VoiceSample } from "./voice-types";
-import type { Reading } from "./use-voice-engine";
+import type { TimeView, VoiceSample } from "../audioengine/voice-types";
+import type { Reading } from "../audioengine/voice-engine";
 
 const FORMANT_SERIES: Series[] = [
   { key: "f1", label: "F1", color: "#f97316" },
@@ -19,7 +19,12 @@ type Props = {
   recording: boolean;
 };
 
-export function FormantTracker({ samplesRef, viewRef, reading, recording }: Props) {
+export function FormantTracker({
+  samplesRef,
+  viewRef,
+  reading,
+  recording,
+}: Props) {
   return (
     <div className="flex w-full min-h-0 flex-1 flex-col">
       <TimeGraph

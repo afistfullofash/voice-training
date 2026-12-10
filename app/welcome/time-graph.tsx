@@ -1,8 +1,12 @@
 import { useEffect, useId, useRef, useState } from "react";
 import * as d3 from "d3";
-import type { TimeView, VoiceSample } from "./voice-types";
+import type { TimeView, VoiceSample } from "../audioengine/voice-types";
 
-export type Series = { key: "hz" | "f1" | "f2" | "f3"; label: string; color: string };
+export type Series = {
+  key: "hz" | "f1" | "f2" | "f3";
+  label: string;
+  color: string;
+};
 
 type Props = {
   samplesRef: { current: VoiceSample[] };
@@ -95,7 +99,13 @@ export function TimeGraph({
 
     // Static layers
     g.append("g")
-      .call(d3.axisLeft(y).tickValues(yTicks).tickSize(-innerW).tickFormat(() => ""))
+      .call(
+        d3
+          .axisLeft(y)
+          .tickValues(yTicks)
+          .tickSize(-innerW)
+          .tickFormat(() => ""),
+      )
       .call((sel) => sel.select(".domain").remove())
       .call((sel) => sel.selectAll(".tick line").attr("stroke-opacity", 0.2));
 
@@ -106,7 +116,10 @@ export function TimeGraph({
       .attr("fill-opacity", 0.18);
 
     g.append("g").call(
-      d3.axisLeft(y).tickValues(yTicks).tickFormat((d) => `${d} Hz`),
+      d3
+        .axisLeft(y)
+        .tickValues(yTicks)
+        .tickFormat((d) => `${d} Hz`),
     );
 
     const xAxisG = g.append("g").attr("transform", `translate(0,${innerH})`);
@@ -151,7 +164,10 @@ export function TimeGraph({
       if (s.length === 0) return;
       const live = liveEdge();
       const minEnd = Math.min(s[0].t + windowMs, live);
-      const next = Math.min(live, Math.max(minEnd, (viewRef.current.end ?? live) + dtMs));
+      const next = Math.min(
+        live,
+        Math.max(minEnd, (viewRef.current.end ?? live) + dtMs),
+      );
       viewRef.current.end = next >= live ? null : next;
     };
 
@@ -185,7 +201,8 @@ export function TimeGraph({
         "wheel",
         (e: WheelEvent) => {
           e.preventDefault();
-          const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+          const delta =
+            Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
           panBy((delta / innerW) * windowMs);
         },
         { passive: false },
@@ -226,7 +243,11 @@ export function TimeGraph({
         t0 === null
           ? []
           : d3
-              .range(Math.max(0, Math.ceil((start - t0) / 2000) * 2000), end - t0 + 1, 2000)
+              .range(
+                Math.max(0, Math.ceil((start - t0) / 2000) * 2000),
+                end - t0 + 1,
+                2000,
+              )
               .map((v) => v + t0);
       xAxisG.call(
         d3
