@@ -33,18 +33,17 @@ function RecordingButton({
 function ShowFormantsButton({
   formantsVisible,
   showFormants,
-  hideFormants
+  hideFormants,
 }: {
-  formantsVisible: boolean,
-  showFormants: () => void,
-  hideFormants: () => void
+  formantsVisible: boolean;
+  showFormants: () => void;
+  hideFormants: () => void;
 }) {
   return (
-    <Button onClick={formantsVisible ?  hideFormants : showFormants }>
-      { formantsVisible ? "Hide Formants Graph" : "Show Formants Graph" }
+    <Button onClick={formantsVisible ? hideFormants : showFormants}>
+      {formantsVisible ? "Hide Formants Graph" : "Show Formants Graph"}
     </Button>
-  )
-  
+  );
 }
 
 export function Welcome() {
@@ -80,16 +79,16 @@ export function Welcome() {
     setRecording(false);
   };
 
-  const [ showFormantsGraph, setShowFormantsGraph ] = useState(true);
+  const [showFormantsGraph, setShowFormantsGraph] = useState(true);
   const showFormants = () => {
-    console.log({message: "Show Formants", showFormantsGraph})
+    console.log({ message: "Show Formants", showFormantsGraph });
     setShowFormantsGraph(true);
-  }
+  };
 
   const hideFormants = () => {
-    console.log({message: "Hide Formants", showFormantsGraph})
+    console.log({ message: "Hide Formants", showFormantsGraph });
     setShowFormantsGraph(false);
-  }
+  };
 
   return (
     <div className="flex h-full flex-col gap-4 px-4 py-4">
@@ -111,13 +110,17 @@ export function Welcome() {
           viewRef={viewRef}
           reading={reading}
           recording={recording}
-	  visible={showFormantsGraph}
+          visible={showFormantsGraph}
         />
       </div>
       <div className="grid grid-cols-3 items-center gap-4">
         <VoiceTargetSelector value={targetGender} onChange={setTargetGender} />
         <RecordingButton recording={recording} onStart={start} onStop={stop} />
-	<ShowFormantsButton formantsVisible={showFormantsGraph} showFormants={showFormants} hideFormants={hideFormants} />
+        <ShowFormantsButton
+          formantsVisible={showFormantsGraph}
+          showFormants={showFormants}
+          hideFormants={hideFormants}
+        />
       </div>
     </div>
   );

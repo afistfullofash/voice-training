@@ -13,9 +13,11 @@
     "format": "npx prettier . --write"
   },
   "dependencies": {
+    "@lingo-reader/epub-parser": "^0.4.7",
     "@react-router/node": "^8.5.3",
     "@react-router/serve": "^8.5.3",
     "d3": "^7.9.2",
+    "dompurify": "^3.5.1",
     "isbot": "^5.1.36",
     "pitchy": "^4.1.0",
     "ramda": "^0.32.0",
