@@ -17,7 +17,13 @@ const ROW = "block border-b py-2 pr-4";
 // Inline style on purpose: Tailwind can't see class names built from variables
 const indent = (depth: number) => ({ paddingLeft: `${1 + depth * 0.75}rem` });
 
-function SidebarItem({ entry, depth = 0 }: { entry: SidebarMenuEntry; depth?: number }) {
+function SidebarItem({
+  entry,
+  depth = 0,
+}: {
+  entry: SidebarMenuEntry;
+  depth?: number;
+}) {
   return (
     <li>
       {entry.href !== undefined ? (
@@ -40,7 +46,11 @@ function SidebarItem({ entry, depth = 0 }: { entry: SidebarMenuEntry; depth?: nu
       {entry.children && entry.children.length > 0 && (
         <ul>
           {entry.children.map((child) => (
-            <SidebarItem key={child.href ?? child.name} entry={child} depth={depth + 1} />
+            <SidebarItem
+              key={child.href ?? child.name}
+              entry={child}
+              depth={depth + 1}
+            />
           ))}
         </ul>
       )}
@@ -52,7 +62,10 @@ export function Sidebar({ entrys, visible }: SidebarProps) {
   if (!visible) return null;
 
   return (
-    <nav aria-label="Sidebar" className="w-56 shrink-0 overflow-y-auto border-r">
+    <nav
+      aria-label="Sidebar"
+      className="w-56 shrink-0 overflow-y-auto border-r"
+    >
       <ul>
         {entrys.map((entry) => (
           <SidebarItem key={entry.href ?? entry.name} entry={entry} />

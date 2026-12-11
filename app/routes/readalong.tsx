@@ -3,8 +3,8 @@ import { useParams } from "react-router";
 import { ReadAlong } from "../readalong/readalong";
 
 export default function BookPage() {
-  const  bookParam  = useParams().book;
-  console.log({message: "readalong reoute", bookParam })
+  const bookParam = useParams().bookId;
+  console.log({ message: "readalong reoute", bookParam });
   const book = bookParam ? bookParam : "/";
-  return <ReadAlong book={book} />;
+  return <ReadAlong bookId={book} />;
 }

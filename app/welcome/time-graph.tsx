@@ -1,6 +1,13 @@
 import { useEffect, useId, useRef, useState } from "react";
 import * as d3 from "d3";
 import type { TimeView, VoiceSample } from "../audioengine/voice-types";
+import {
+  offsetAt,
+  timeOf,
+  wordIndexAt,
+  type ScriptWord,
+} from "../audioengine/script";
+import { useScriptTrack } from "../audioengine/script-context";
 
 export type Series = {
   key: "hz" | "f1" | "f2" | "f3";
@@ -50,9 +57,13 @@ export function TimeGraph({
   // Latest values the animation loop needs, without rebuilding the chart when they change
   const bandRef = useRef(band);
   const recordingRef = useRef(recording);
+  const script = useScriptTrack(); // null when the page has no book, so no word lane is drawn
+  const scriptRef = useRef(script);
+
   useEffect(() => {
     bandRef.current = band;
     recordingRef.current = recording;
+    scriptRef.current = script;
   });
 
   // Config is compared by value, so inline arrays from a parent can't cause rebuilds
@@ -151,6 +162,9 @@ export function TimeGraph({
           .text(s.label),
       );
     }
+
+    // Optional word lane, drawn under the interaction overlay
+    const wordsG = g.append("g").attr("clip-path", `url(#${clipId})`);
 
     const liveEdge = () => {
       const s = samplesRef.current;
@@ -260,6 +274,37 @@ export function TimeGraph({
       const i1 = Math.min(samples.length, bisectT(samples, end) + 1);
       const slice = samples.slice(i0, i1);
       lines.forEach(({ line, path }) => path.attr("d", line(slice)));
+
+      // Optional word lane: the book's words at their expected times
+      const sc = scriptRef.current;
+      if (sc) {
+        const a = sc.anchorsRef.current;
+        const w0 = wordIndexAt(sc.words, offsetAt(start, a));
+        const w1 = wordIndexAt(sc.words, offsetAt(end, a));
+        // When zoomed out, draw every Nth word so labels don't pile up
+        const pxPerWord =
+          Math.abs(
+            x(timeOf(sc.words[w1].offsetMs, a)) -
+              x(timeOf(sc.words[w0].offsetMs, a)),
+          ) / Math.max(1, w1 - w0);
+        const step = Math.max(1, Math.ceil(48 / Math.max(pxPerWord, 1)));
+        const visible = sc.words
+          .slice(w0, w1 + 1)
+          .filter((w) => w.i % step === 0);
+
+        wordsG
+          .selectAll<SVGTextElement, ScriptWord>("text")
+          .data(visible, (d) => String(d.i))
+          .join("text")
+          .attr("x", (d) => x(timeOf(d.offsetMs, a)))
+          .attr("y", innerH - 8)
+          .attr("font-size", 12)
+          .attr("fill", "currentColor")
+          .attr("fill-opacity", 0.75)
+          .text((d) => d.text);
+      } else {
+        wordsG.selectAll("text").remove();
+      }
 
       rafId = requestAnimationFrame(frame);
     };

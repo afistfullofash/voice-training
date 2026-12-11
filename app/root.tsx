@@ -10,8 +10,10 @@ import {
 import { useState } from "react";
 import type { Route } from "./+types/root";
 import { ButtonLink } from "./components/button";
-
+import { VoiceProvider } from "./audioengine/voice-context";
 import { type SidebarMenuEntrys, Sidebar } from "./components/sidebar";
+
+import { Books } from "./books";
 
 import "./app.css";
 
@@ -28,46 +30,27 @@ export const links: Route.LinksFunction = () => [
   },
 ];
 
+const bookEntrys = Books.map((book) => {
+  return {
+    name: book.name,
+    href: `/readalong/${book.id}`,
+  };
+});
+
 const SidebarEntrys: SidebarMenuEntrys = [
   {
     name: "Training",
     href: "/",
   },
   {
-    name: "Voice Exercises",
-    href: "/voice-exercises",
-  },
-  {
     name: "Read Along",
-    children: [
-      {
-        name: "King James Bible",
-        href: "/readalong/king-james-bible",
-      },
-      {
-        name: "Quran",
-        href: "/readalong/quran",
-      },
-      {
-        name: "Alices Adventurs in Wonderland",
-        href: "/readalong/alices-adventures-in-wonderland",
-      },
-      {
-        name: "Pride and Prejeduce",
-        href: "/readlong/pride-and-prejuduce",
-      },
-    ],
+    children: bookEntrys,
   },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  const [currentMenuItem, setCurrentMenuItem] = useState(SidebarEntrys[0].name);
   const currentYear = new Date().getFullYear();
   const [isSidebarVisible, setIsSidebarVisible] = useState(true);
-
-  const changeCurrentMenuItem = (itemName: string) => {
-    setCurrentMenuItem(itemName);
-  };
 
   const changeSidebarVisibility = () => {
     setIsSidebarVisible(!isSidebarVisible);
@@ -100,13 +83,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </nav>
         <div className="flex flex-row overflow-hidden min-h-0 flex-1">
-          <Sidebar
-            entrys={SidebarEntrys}
-            currentEntry={currentMenuItem}
-            setCurrentMenuItem={changeCurrentMenuItem}
-            visible={isSidebarVisible}
-          />
-          <main className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</main>
+          <Sidebar entrys={SidebarEntrys} visible={isSidebarVisible} />
+          <main className="flex min-h-0 min-w-0 flex-1 flex-col">
+            {children}
+          </main>
         </div>
         <footer className="shrink-0 px-4 py-2">
           <small>© Natalie Atkinson {currentYear}</small>
@@ -119,7 +99,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  return <Outlet />;
+  return (
+    <VoiceProvider>
+      <Outlet />
+    </VoiceProvider>
+  );
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {

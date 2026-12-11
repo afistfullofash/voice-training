@@ -1,5 +1,5 @@
 import "../app.css";
-import { useRef, useState } from "react";
+import { useState } from "react";
 
 import { PitchTracker } from "./pitch";
 import {
@@ -7,12 +7,8 @@ import {
   type VoiceTarget,
 } from "../audioengine/voice-target";
 import { FormantTracker } from "./formant-graph";
-import { VoiceEngine } from "../audioengine/voice-engine";
-import type { TimeView } from "../audioengine/voice-types";
-
+import { useVoice } from "../audioengine/voice-context";
 import { Button } from "../components/button";
-
-type MicState = { stream: MediaStream | null; state: boolean };
 
 function RecordingButton({
   recording,
@@ -47,37 +43,10 @@ function ShowFormantsButton({
 }
 
 export function Welcome() {
-  const [mic, setMic] = useState<MicState>({ stream: null, state: false });
-  const [micError, setMicError] = useState<Error | null>(null);
-  const [recording, setRecording] = useState(false);
   const [targetGender, setTargetGender] = useState<VoiceTarget>("female");
-  const { samplesRef, reading } = VoiceEngine(mic.stream, recording);
 
-  const viewRef = useRef<TimeView>({ end: null }); // shared so all graphs scroll together
-
-  const start = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: false,
-        audio: {
-          echoCancellation: false,
-          noiseSuppression: false,
-          autoGainControl: false,
-        },
-      });
-      setMicError(null);
-      setMic({ stream, state: true });
-      setRecording(true);
-    } catch (err) {
-      setMicError(err instanceof Error ? err : new Error(String(err)));
-      setMic({ stream: null, state: false });
-    }
-  };
-
-  const stop = () => {
-    mic.stream?.getTracks().forEach((t) => t.stop());
-    setRecording(false);
-  };
+  const { micError, recording, samplesRef, reading, viewRef, start, stop } =
+    useVoice();
 
   const [showFormantsGraph, setShowFormantsGraph] = useState(true);
   const showFormants = () => {

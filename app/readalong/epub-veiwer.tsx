@@ -1,37 +1,43 @@
 import { useMemo, useState, useEffect } from "react";
 import DOMPurify from "dompurify";
-import { useEpub } from "./use-epub";
+import { Heading } from "../components/typography";
+import { useEpub, flatten, type TocItem } from "./use-epub";
 
-import { Button } from "../components/button";
-
-type TocItem = { label: string; href: string; children?: TocItem[] };
-type Entry = { label: string; href: string; depth: number };
-
-const flatten = (items: TocItem[], depth = 0): Entry[] =>
-  items.flatMap((i) => [
-    { label: i.label, href: i.href, depth },
-    ...flatten(i.children ?? [], depth + 1),
-  ]);
+import type { Book } from "../books";
 
 type Props = {
-  book: string;
+  book: Book;
+  onChapter?: (html: string) => void; // gets the sanitized HTML of each chapter you open
 };
 
-export function EpubViewer({ book }: Props) {
+export function EpubViewer({ book, onChapter }: Props) {
+  const [chapterName, setChapterName] = useState("");
   const [file, setFile] = useState<File | null>(null);
 
   useEffect(() => {
-    const epubFileName = `${import.meta.env.BASE_URL}books/${book}.epub`;
-    console.log({ message: "epubFileName", epubFileName, bookProp: book });
+    let cancelled = false;
+    setFile(null);
+    setHtml("");
+    setChapterName("");
+
+    const epubFileName = `${import.meta.env.BASE_URL}books/${book.epub}`;
+    // console.log({ message: "epubFileName", epubFileName, bookProp: book });
 
     fetch(epubFileName)
-      .then((response) => response.blob())
       .then((response) => {
-        const bookFile = new File([response], book);
-        setFile(bookFile);
+        if (!response.ok)
+          throw new Error(`Couldn't load ${epubFileName} (${response.status})`);
+        return response.blob();
+      })
+      .then((blob) => {
+        if (!cancelled) setFile(new File([blob], book.epub));
       })
       .catch((error) => console.error(error));
-  }, [book]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [book.epub]);
 
   const { epub, error } = useEpub(file);
   const [html, setHtml] = useState("");
@@ -48,6 +54,7 @@ export function EpubViewer({ book }: Props) {
     if (!target) return;
     const chapter = await epub.loadChapter(target.id);
     setHtml(chapter?.html ?? "");
+    if (chapter?.html) onChapter?.(DOMPurify.sanitize(chapter.html));
   };
 
   // Chapter HTML is untrusted input, so sanitize before rendering it
@@ -56,21 +63,20 @@ export function EpubViewer({ book }: Props) {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <div className="flex shrink-0 items-center gap-4">
-        <Button
-          onClick={() => setView(view === "rendered" ? "source" : "rendered")}
-        >
-          Showing: {view}
-        </Button>
         {error && <span>Couldn't read that book: {error.message}</span>}
       </div>
 
       <div className="flex min-h-0 flex-1 gap-4">
-        <nav className="w-64 shrink-0 overflow-y-auto">
+        <nav className="w-100 shrink-0 overflow-y-auto">
+          <Heading>Chapters</Heading>
           {entries.map((e, i) => (
             <button
               key={i}
               type="button"
-              onClick={() => open(e.href)}
+              onClick={() => {
+                setChapterName(e.label);
+                open(e.href);
+              }}
               className="block w-full text-left hover:underline"
               style={{ paddingLeft: e.depth * 12 }}
             >
@@ -80,11 +86,12 @@ export function EpubViewer({ book }: Props) {
         </nav>
 
         <main className="min-w-0 flex-1 overflow-y-auto">
+          <Heading>{chapterName}</Heading>
           {view === "source" ? (
             <pre className="whitespace-pre-wrap text-sm">{html}</pre>
           ) : (
             <article
-              className="max-w-prose"
+              className="mr-5"
               dangerouslySetInnerHTML={{ __html: safeHtml }}
             />
           )}
