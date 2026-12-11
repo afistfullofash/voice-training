@@ -1,106 +1,63 @@
-import { NavLink, useLocation } from "react-router";
+import { NavLink } from "react-router";
 
 export type SidebarMenuEntry = {
   name: string;
+  href?: string; // no href = a group label
   children?: SidebarMenuEntry[];
-  href?: string;
 };
 
 export type SidebarMenuEntrys = SidebarMenuEntry[];
 
-function SubMenuEntry({
-  entry,
-  currentEntry,
-}: {
-  entry: SidebarMenuEntry;
-  currentEntry: string;
-}) {
-  const isCurrentEntry = entry.href === currentEntry ? true : false;
-  const isCurrentEntryCss = isCurrentEntry ? " bg-rose-400" : "";
-  const itemCss =
-    "py-2 pl-6 lr-4 border-b hover:bg-rose-400" + isCurrentEntryCss;
-
-  if (entry.href !== undefined) {
-    return (
-      <div key={entry.name} className={itemCss}>
-        <NavLink to={entry.href}>{entry.name}</NavLink>
-      </div>
-    );
-  } else {
-    return (
-      <div key={entry.name} className={itemCss}>
-        <p className={isCurrentEntryCss}>&gt {entry.name}</p>
-      </div>
-    );
-  }
-}
-
-function SidebarItem({
-  entry,
-  currentEntry,
-}: {
-  entry: SidebarMenuEntry;
-  currentEntry: string;
-}) {
-  const isCurrentEntry = entry.href === currentEntry ? true : false;
-
-  const isCurrentEntryCss = isCurrentEntry ? " bg-rose-400" : "";
-  const itemCss = "py-2 px-4 border-b hover:bg-rose-400" + isCurrentEntryCss;
-
-  function getSubSidebarItems(items: SidebarMenuEntrys) {
-    return items.map((item) => {
-      return (
-        <SubMenuEntry
-          key={item.name}
-          entry={item}
-          currentEntry={currentEntry}
-        />
-      );
-    });
-  }
-
-  const submenuEntrys =
-    entry.children !== undefined ? getSubSidebarItems(entry.children) : [];
-
-  if (entry.href !== undefined) {
-    return (
-      <>
-        <div key={entry.name} className={itemCss}>
-          <NavLink to={entry.href}>{entry.name}</NavLink>
-        </div>
-        {submenuEntrys}
-      </>
-    );
-  } else {
-    return (
-      <>
-        <div key={entry.name} className={itemCss}>
-          <p className={isCurrentEntryCss}>{entry.name}</p>
-        </div>
-        {submenuEntrys}
-      </>
-    );
-  }
-}
-
 export type SidebarProps = {
   entrys: SidebarMenuEntrys;
-  currentEntry: string;
-  setCurrentMenuItem: (arg0: string) => void;
   visible: boolean;
 };
 
-export function Sidebar({ entrys, setCurrentMenuItem, visible }: SidebarProps) {
-  const currentEntry = useLocation().pathname;
+const ROW = "block border-b py-2 pr-4";
+// Inline style on purpose: Tailwind can't see class names built from variables
+const indent = (depth: number) => ({ paddingLeft: `${1 + depth * 0.75}rem` });
 
-  function getSidebarItems(items: SidebarMenuEntrys) {
-    return items.map((item) => {
-      return (
-        <SidebarItem key={item.name} entry={item} currentEntry={currentEntry} />
-      );
-    });
-  }
+function SidebarItem({ entry, depth = 0 }: { entry: SidebarMenuEntry; depth?: number }) {
+  return (
+    <li>
+      {entry.href !== undefined ? (
+        <NavLink
+          to={entry.href}
+          end // exact match, so "/" or a parent doesn't light up on every child page
+          style={indent(depth)}
+          className={({ isActive }) =>
+            `${ROW} ${isActive ? "bg-rose-400" : "hover:bg-rose-300"}`
+          }
+        >
+          {entry.name}
+        </NavLink>
+      ) : (
+        <p className={`${ROW} font-semibold opacity-80`} style={indent(depth)}>
+          {entry.name}
+        </p>
+      )}
 
-  if (!visible) return;
-  return <div className="border-r">{getSidebarItems(entrys)}</div>;
+      {entry.children && entry.children.length > 0 && (
+        <ul>
+          {entry.children.map((child) => (
+            <SidebarItem key={child.href ?? child.name} entry={child} depth={depth + 1} />
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}
+
+export function Sidebar({ entrys, visible }: SidebarProps) {
+  if (!visible) return null;
+
+  return (
+    <nav aria-label="Sidebar" className="w-56 shrink-0 overflow-y-auto border-r">
+      <ul>
+        {entrys.map((entry) => (
+          <SidebarItem key={entry.href ?? entry.name} entry={entry} />
+        ))}
+      </ul>
+    </nav>
+  );
 }
