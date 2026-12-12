@@ -1,0 +1,1 @@
+import{o as e,t}from"./jsx-runtime-BdWE_hYj.js";import{t as n}from"./welcome-9BsIVgb4.js";var r=t();function i({}){return[{title:`Voice Trainer`},{name:`description`,content:`Transgender Voice Trainer`}]}var a=e(function(){return(0,r.jsx)(n,{})});export{a as default,i as meta};
