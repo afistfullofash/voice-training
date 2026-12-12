@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   ScriptProvider,
   useScriptContext,
@@ -7,10 +8,23 @@ import { Teleprompter } from "./teleprompter";
 import { Welcome } from "../welcome/welcome";
 import { EpubViewer } from "./epub-veiwer";
 import { Title, Heading } from "../components/typography";
+import { Button } from "../components/button";
 
 import { findBook, Books, type Book } from "../books";
 
-function Body({ book }: { book: Book }) {
+function HideBookButton({
+  bookVisible,
+  onClick,
+}: {
+  bookVisible: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <Button onClick={onClick}>{bookVisible ? "Hide Book" : "Show Book"}</Button>
+  );
+}
+
+function Body({ book, showBook }: { book: Book; showBook: boolean }) {
   const { load } = useScriptContext();
 
   return (
@@ -19,18 +33,24 @@ function Body({ book }: { book: Book }) {
       <div className="flex min-h-0 flex-[3] flex-col">
         <Welcome />
       </div>
+      {showBook ? (
+        <>
+          <Teleprompter />
 
-      <Teleprompter />
-
-      <div className="flex min-h-0 flex-[2] flex-col">
-        <EpubViewer book={book} onChapter={load} />
-      </div>
+          <div className="flex min-h-0 flex-[2] flex-col">
+            <EpubViewer book={book} onChapter={load} />
+          </div>
+        </>
+      ) : (
+        <></>
+      )}
     </div>
   );
 }
 
 export function ReadAlong({ bookId }: { bookId: string }) {
   const { recording } = useVoice();
+  const [showBook, setShowBook] = useState(true);
 
   const book = findBook(bookId);
 
@@ -44,8 +64,16 @@ export function ReadAlong({ bookId }: { bookId: string }) {
     console.log({ message: "Reading book", book });
     return (
       <ScriptProvider recording={recording}>
-        <Heading>Reading {book.name}</Heading>
-        <Body book={book} />
+        <div className="flex gap-4 pt-4 pl-4">
+          <Heading>Reading {book.name}</Heading>
+          <HideBookButton
+            bookVisible={showBook}
+            onClick={() => {
+              setShowBook(!showBook);
+            }}
+          />
+        </div>
+        <Body book={book} showBook={showBook} />
       </ScriptProvider>
     );
   }

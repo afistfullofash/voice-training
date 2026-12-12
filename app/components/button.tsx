@@ -3,12 +3,12 @@ type ButtonProps = {
   children: React.ReactNode;
 };
 
+const buttonCss =
+  "bg-rose-400 hover:bg-rose-700 text-white font-bold py-2 px-4 rounded";
+
 export function Button({ onClick, children }: ButtonProps) {
   return (
-    <button
-      className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
-      onClick={onClick}
-    >
+    <button className={buttonCss} onClick={onClick}>
       {children}
     </button>
   );
@@ -21,10 +21,7 @@ type ButtonLinkProps = {
 
 export function ButtonLink({ children, href }: ButtonLinkProps) {
   return (
-    <a
-      className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
-      href={href}
-    >
+    <a className={buttonCss} href={href}>
       {children}
     </a>
   );

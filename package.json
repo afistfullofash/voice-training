@@ -4,7 +4,7 @@
   "type": "module",
   "homepage": "https://afistfullofash.github.io/voice-trainer",
   "scripts": {
-    "predeploy": "npm run build",
+    "predeploy": "npm run typecheck && npm run build",
     "deploy": "gh-pages -d build/client/",
     "build": "react-router build",
     "dev": "react-router dev",

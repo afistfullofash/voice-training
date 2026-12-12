@@ -40,7 +40,7 @@ export function VoiceTargetSlider({ value, onChange }: Props) {
         value={index}
         onChange={(e) => onChange(GenderTargets[Number(e.target.value)].id)}
         aria-valuetext={current.label}
-        className="w-full accent-blue-500"
+        className="w-full accent-rose-400"
       />
 
       {/* Labels double as click targets, so the slider is easy on touch screens */}
@@ -72,7 +72,7 @@ export function VoiceTargetSelector({ value, onChange }: Props) {
       <div
         role="radiogroup"
         aria-label="Target voice"
-        className="inline-flex rounded-lg border border-blue-500 overflow-hidden"
+        className="inline-flex rounded-lg border border-rose-400 overflow-hidden"
       >
         {GenderTargets.map((t, i) => {
           const selected = t.id === value;
@@ -85,10 +85,10 @@ export function VoiceTargetSelector({ value, onChange }: Props) {
               onClick={() => onChange(t.id)}
               className={[
                 "px-4 py-2 font-semibold transition-colors",
-                i > 0 ? "border-l border-blue-500" : "",
+                i > 0 ? "border-l border-rose-400" : "",
                 selected
-                  ? "bg-blue-500 text-white"
-                  : "bg-transparent text-blue-500 hover:bg-blue-500/10",
+                  ? "bg-rose-400 text-white"
+                  : "bg-transparent text-rose-400 hover:bg-rose-400/10",
               ].join(" ")}
             >
               {t.label}
