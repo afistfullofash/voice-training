@@ -11,6 +11,7 @@ type Props = {
 };
 
 export function EpubViewer({ book, onChapter }: Props) {
+  const [loading, setLoading] = useState(true);
   const [chapterName, setChapterName] = useState("");
   const [file, setFile] = useState<File | null>(null);
 
@@ -19,6 +20,7 @@ export function EpubViewer({ book, onChapter }: Props) {
     setFile(null);
     setHtml("");
     setChapterName("");
+    setLoading(true);
 
     const epubFileName = `${import.meta.env.BASE_URL}books/${book.epub}`;
     // console.log({ message: "epubFileName", epubFileName, bookProp: book });
@@ -30,7 +32,8 @@ export function EpubViewer({ book, onChapter }: Props) {
         return response.blob();
       })
       .then((blob) => {
-        if (!cancelled) setFile(new File([blob], book.epub));
+      if (!cancelled) setFile(new File([blob], book.epub));
+      setLoading(false);
       })
       .catch((error) => console.error(error));
 
@@ -59,44 +62,54 @@ export function EpubViewer({ book, onChapter }: Props) {
 
   // Chapter HTML is untrusted input, so sanitize before rendering it
   const safeHtml = useMemo(() => DOMPurify.sanitize(html), [html]);
-
-  return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4">
-      <div className="flex shrink-0 items-center gap-4">
-        {error && <span>Couldn't read that book: {error.message}</span>}
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center justify-items-center">
+	<div className="bg-rose-400 px-4 py-2 rounded-md flex">
+	<svg class="mr-3 size-5 animate-spin" viewBox="0 0 24 24">
+	</svg>
+		Loading Book…
+	</div>
       </div>
+    )
+  } else {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col gap-4">
+	<div className="flex shrink-0 items-center gap-4">
+          {error && <span>Couldn't read that book: {error.message}</span>}
+	</div>
 
-      <div className="flex min-h-0 flex-1 gap-4">
-        <nav className="w-100 shrink-0 overflow-y-auto">
-          <Heading>Chapters</Heading>
-          {entries.map((e, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => {
-                setChapterName(e.label);
-                open(e.href);
-              }}
-              className="block w-full text-left hover:underline"
-              style={{ paddingLeft: e.depth * 12 }}
-            >
-              {e.label}
-            </button>
-          ))}
-        </nav>
+	<div className="flex min-h-0 flex-1 gap-4">
+          <nav className="w-100 shrink-0 overflow-y-auto">
+            <Heading>Chapters</Heading>
+            {entries.map((e, i) => (
+              <button
+		key={i}
+		type="button"
+		onClick={() => {
+                  setChapterName(e.label);
+                  open(e.href);
+		}}
+		className="block w-full text-left hover:underline"
+		style={{ paddingLeft: e.depth * 12 }}
+              >
+		{e.label}
+              </button>
+            ))}
+          </nav>
 
-        <main className="min-w-0 flex-1 overflow-y-auto">
-          <Heading>{chapterName}</Heading>
-          {view === "source" ? (
-            <pre className="whitespace-pre-wrap text-sm">{html}</pre>
-          ) : (
-            <article
-              className="mr-5"
-              dangerouslySetInnerHTML={{ __html: safeHtml }}
-            />
-          )}
-        </main>
+          <main className="min-w-0 flex-1 overflow-y-auto">
+            <Heading>{chapterName}</Heading>
+            {view === "source" ? (
+              <pre className="whitespace-pre-wrap text-sm">{html}</pre>
+            ) : (
+              <article
+		className="mr-5"
+		dangerouslySetInnerHTML={{ __html: safeHtml }}
+              />
+            )}
+          </main>
+	</div>
       </div>
-    </div>
-  );
+    )};
 }
