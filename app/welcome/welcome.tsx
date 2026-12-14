@@ -1,11 +1,9 @@
 import "../app.css";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
+import { Popup } from "../components/popup";
 import { PitchTracker } from "./pitch";
-import {
-  VoiceTargetSelector,
-  type VoiceTarget,
-} from "../audioengine/voice-target";
+import { VoiceTargetSelector } from "../audioengine/voice-target";
 import { FormantTracker } from "./formant-graph";
 import { useVoice } from "../audioengine/voice-context";
 import { Button } from "../components/button";
@@ -43,10 +41,26 @@ function ShowFormantsButton({
 }
 
 export function Welcome() {
-  const [targetGender, setTargetGender] = useState<VoiceTarget>("female");
+  const {
+    micError,
+    recording,
+    samplesRef,
+    reading,
+    viewRef,
+    start,
+    stop,
+    targetGender,
+    setTargetGender,
+  } = useVoice();
 
-  const { micError, recording, samplesRef, reading, viewRef, start, stop } =
-    useVoice();
+  const [openMicError, setOpenMicError] = useState(false);
+
+  useEffect(() => {
+    if (micError) {
+      setOpenMicError(true);
+      console.log(micError);
+    }
+  }, [micError]);
 
   const [showFormantsGraph, setShowFormantsGraph] = useState(true);
   const showFormants = () => {
@@ -61,11 +75,10 @@ export function Welcome() {
 
   return (
     <div className="flex h-full flex-col gap-4 px-4 py-4">
-      {micError && (
-        <p className="shrink-0">
-          Couldn't access the microphone: {micError.message}
-        </p>
-      )}
+      <Popup title="Microphone Error" open={openMicError}>
+        {micError?.message}
+      </Popup>
+
       <div className="flex min-h-0 flex-1 flex-col">
         <PitchTracker
           samplesRef={samplesRef}

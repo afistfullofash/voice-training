@@ -9,6 +9,8 @@ import { Welcome } from "../welcome/welcome";
 import { EpubViewer } from "./epub-veiwer";
 import { Title, Heading } from "../components/typography";
 import { Button } from "../components/button";
+import { GenderTargets } from "../audioengine/voice-target";
+import { Popup } from "../components/popup";
 
 import { findBook, Books, type Book } from "../books";
 
@@ -27,6 +29,8 @@ function HideBookButton({
 function Body({ book, showBook }: { book: Book; showBook: boolean }) {
   const { load } = useScriptContext();
 
+  const { samplesRef, targetGender } = useVoice();
+  const band = GenderTargets.find((t) => t.id === targetGender)!;
   return (
     <div className="flex h-full min-h-0 flex-col gap-2">
       {/* the same page as the training route; its graphs pick up the word lane from the provider */}
@@ -35,7 +39,7 @@ function Body({ book, showBook }: { book: Book; showBook: boolean }) {
       </div>
       {showBook ? (
         <>
-          <Teleprompter />
+          <Teleprompter samplesRef={samplesRef} band={band} />
 
           <div className="flex min-h-0 flex-[2] flex-col">
             <EpubViewer book={book} onChapter={load} />
@@ -51,6 +55,7 @@ function Body({ book, showBook }: { book: Book; showBook: boolean }) {
 export function ReadAlong({ bookId }: { bookId: string }) {
   const { recording } = useVoice();
   const [showBook, setShowBook] = useState(true);
+  const [showHelp, setShowHelp] = useState(false);
 
   const book = findBook(bookId);
 
@@ -72,7 +77,37 @@ export function ReadAlong({ bookId }: { bookId: string }) {
               setShowBook(!showBook);
             }}
           />
+          <Button
+            onClick={() => {
+              setShowHelp(!showHelp);
+            }}
+          >
+            Help
+          </Button>
         </div>
+        <Popup title="Help" open={showHelp}>
+          <div>
+            <Heading>How to use Readalong Telepompter</Heading>
+            <p>
+              The teleprompter whill highlight words in three colors depending
+              on hitting the voice target
+            </p>
+            <ul>
+              <li>
+                <span className="text-amber-400">Amber</span> - Above the target
+                band
+              </li>
+              <li>
+                <span className="text-green-400">Green</span> - Within the
+                target band
+              </li>
+              <li>
+                <span className="text-sky-400">Blue</span> - Below the target
+                band
+              </li>
+            </ul>
+          </div>
+        </Popup>
         <Body book={book} showBook={showBook} />
       </ScriptProvider>
     );

@@ -1,4 +1,3 @@
-// app/audioengine/voice-context.tsx
 import {
   createContext,
   useContext,
@@ -7,14 +6,20 @@ import {
   type ReactNode,
 } from "react";
 import { VoiceEngine } from "./voice-engine";
+import type { VoiceTarget } from "./voice-target";
 import type { TimeView } from "./voice-types";
 
 type MicState = { stream: MediaStream | null; state: boolean };
 
+type ErrorDiv = {
+  message: React.ReactNode;
+};
+
 function useVoiceSession() {
   const [mic, setMic] = useState<MicState>({ stream: null, state: false });
-  const [micError, setMicError] = useState<Error | null>(null);
+  const [micError, setMicError] = useState<Error | ErrorDiv | null>(null);
   const [recording, setRecording] = useState(false);
+  const [targetGender, setTargetGender] = useState<VoiceTarget>("female");
   const { samplesRef, reading } = VoiceEngine(mic.stream, recording);
   const viewRef = useRef<TimeView>({ end: null });
 
@@ -29,12 +34,27 @@ function useVoiceSession() {
           autoGainControl: false,
         },
       });
-    } catch (err) {
-      setMicError(err instanceof Error ? err : new Error(String(err)));
+    } catch (err: any) {
+      switch (err.name) {
+        case "NotAllowedError":
+          setMicError({
+            message: (
+              <>
+                <p>Microphone Permission Needed.</p>
+                <p>
+                  Please Refresh the page to request microphone access again.
+                </p>
+              </>
+            ),
+          });
+          break;
+        default:
+          setMicError(err instanceof Error ? err : new Error(String(err)));
+      }
+
       setMic({ stream: null, state: false });
       return;
     }
-
     // Anything that throws after this point is a bug, not a mic problem
     setMicError(null);
     setMic({ stream, state: true });
@@ -46,7 +66,20 @@ function useVoiceSession() {
     setRecording(false);
   };
 
-  return { micError, recording, samplesRef, reading, viewRef, start, stop };
+  const dismissMicError = () => setMicError(null);
+
+  return {
+    micError,
+    dismissMicError,
+    recording,
+    targetGender,
+    setTargetGender,
+    samplesRef,
+    reading,
+    viewRef,
+    start,
+    stop,
+  };
 }
 
 const VoiceContext = createContext<ReturnType<typeof useVoiceSession> | null>(
