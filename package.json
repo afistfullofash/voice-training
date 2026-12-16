@@ -4,6 +4,7 @@
   "type": "module",
   "homepage": "https://afistfullofash.github.io/voice-trainer",
   "scripts": {
+    "build-books": "cd \"etc/On Shinys/\" && guix shell pandoc -- pandoc \"On Shinys.org\" -o \"../../public/books/On Shinys.epub\"",
     "predeploy": "npm run typecheck && npm run build",
     "deploy": "gh-pages -d build/client/",
     "build": "react-router build",
